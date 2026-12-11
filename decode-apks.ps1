@@ -1,16 +1,26 @@
 
+param([string]$Folder = $env:APK_REBUILD_DROPPED_FOLDER)
+
 $ErrorActionPreference = "Stop"
 
 $root = $PSScriptRoot
 $originalDir = Join-Path $root "original"
 $decodedDir = Join-Path $root "Game asset code"
 
-New-Item -ItemType Directory -Force -Path $originalDir, $decodedDir | Out-Null
+if ($Folder) {
+    if (!(Test-Path -LiteralPath $Folder -PathType Container)) {
+        throw "Drop a folder containing APK files onto decode.bat: $Folder"
+    }
+    $originalDir = $Folder
+} else {
+    New-Item -ItemType Directory -Force -Path $originalDir | Out-Null
+}
+New-Item -ItemType Directory -Force -Path $decodedDir | Out-Null
 
-$apks = @(Get-ChildItem $originalDir -Filter "*.apk" -File)
+$apks = @(Get-ChildItem -LiteralPath $originalDir -Filter "*.apk" -File)
 
 if ($apks.Count -eq 0) {
-    Write-Host "No APKs found in original folder." -ForegroundColor Yellow
+    Write-Host "No APKs found in: $originalDir" -ForegroundColor Yellow
     exit 0
 }
 
@@ -25,14 +35,14 @@ foreach ($apk in $apks) {
 
     Write-Host "`nProcessing: $($apk.Name)" -ForegroundColor Cyan
 
-    if (Test-Path $destination) {
+    if (Test-Path -LiteralPath $destination) {
         Write-Host "SKIPPED: Project already exists." -ForegroundColor Yellow
         $skipped++
         continue
     }
 
     try {
-        if (Test-Path $tempDir) {
+        if (Test-Path -LiteralPath $tempDir) {
             throw "Temporary directory already exists: $tempDir"
         }
 
@@ -42,7 +52,7 @@ foreach ($apk in $apks) {
             throw "Apktool decoding failed."
         }
 
-        if (!(Test-Path (Join-Path $tempDir "apktool.yml"))) {
+        if (!(Test-Path -LiteralPath (Join-Path $tempDir "apktool.yml") -PathType Leaf)) {
             throw "Invalid decoded project."
         }
 

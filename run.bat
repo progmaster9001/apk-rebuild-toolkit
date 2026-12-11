@@ -1,26 +1,16 @@
 
 @echo off
+setlocal DisableDelayedExpansion
 cd /d "%~dp0"
+set "APK_REBUILD_DROPPED_FOLDER=%~1"
 
 echo ========================================
 echo          APK BUILD AUTOMATION
 echo ========================================
 
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0build-apks.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0build-apks.ps1" -Sign
 
-if errorlevel 1 goto failed
-
-echo.
-echo ========================================
-echo         APK SIGNING AUTOMATION
-echo ========================================
-
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0sign-apks.ps1"
-
+set "result=%errorlevel%"
+if not "%result%"=="0" echo Build or signing failed.
 pause
-exit /b
-
-:failed
-echo Build failed. Signing cancelled.
-pause
-exit /b 1
+exit /b %result%

@@ -10,10 +10,11 @@ Windows scripts for decoding APKs with Apktool, editing resources such as launch
 
 ## Decode, edit, and rebuild
 
-1. Put the APK you want to edit in `original/`.
-2. Run `decode.bat`. It creates a folder for each APK in `Game asset code/` and skips folders that already exist.
-3. Edit the resources in `Game asset code/<apk-name>/res/`. Follow the icon guide below if you want to change the launcher icon.
-4. Run `run.bat` to rebuild the APKs into `input/`, then align, sign, and verify them. Check the signing output and look for `output/<apk-name>-signed.apk`.
+1. Put your APK files in a folder and drag that folder onto `decode.bat` in File Explorer. It creates a folder for each APK in `Game asset code/` and skips folders that already exist.
+2. Edit the resources in `Game asset code/<apk-name>/res/`. Follow the icon guide below if you want to change the launcher icon.
+3. Drag the decoded project folder containing `apktool.yml` onto `run.bat`. To rebuild multiple projects at once, drop their parent folder. Rebuilt APKs go to `input/`, and signed APKs are written to `output/<apk-name>-signed.apk`.
+
+You can also double-click `decode.bat` to use `original/` or double-click `run.bat` to rebuild projects in `Game asset code/`.
 
 ## Create a launcher icon
 
@@ -22,6 +23,6 @@ Windows scripts for decoding APKs with Apktool, editing resources such as launch
 3. Set the filename to `ic_launcher`, enable **Themed** for a monochrome icon, and download and extract the ZIP.
 4. Copy the exported launcher resources into `Game asset code/<apk-name>/res/`, merging the matching `mipmap-*` folders. Replace `ic_launcher.png` for each density and keep the adaptive icon XML and its foreground, background, and monochrome resources together. Check that each resource referenced by the XML exists.
 5. Check the app's `AndroidManifest.xml` for `android:icon` and, if present, `android:roundIcon`. Match the generated names to those references. The existing `mhrise` project uses `@mipmap/ic_launcher`.
-6. Run `run.bat` and check the rebuilt app's icon on an Android device or emulator.
+6. Drop the decoded project folder onto `run.bat` and check the rebuilt app's icon on an Android device or emulator.
 
 Roman Nurik's [Android Asset Studio GitHub repository](https://github.com/romannurik/AndroidAssetStudio) contains IconKitchen's predecessor and directs users to IconKitchen.

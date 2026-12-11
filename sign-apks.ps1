@@ -1,4 +1,6 @@
 
+param([string[]]$ApkPaths)
+
 $ErrorActionPreference = "Stop"
 
 $root = $PSScriptRoot
@@ -19,13 +21,18 @@ foreach ($file in @($keystore, $zipalign, $apksigner)) {
     }
 }
 
-$apks = @(Get-ChildItem $inputDir -Filter "*.apk" -File)
+if ($ApkPaths) {
+    $apks = @(Get-Item -LiteralPath $ApkPaths)
+} else {
+    $apks = @(Get-ChildItem -LiteralPath $inputDir -Filter "*.apk" -File)
+}
 
 if ($apks.Count -eq 0) {
     Write-Host "No APKs found in input folder." -ForegroundColor Yellow
-    exit
+    exit 0
 }
 
+$failed = 0
 foreach ($apk in $apks) {
 
     $name = $apk.BaseName
@@ -68,12 +75,17 @@ foreach ($apk in $apks) {
         Write-Host "SUCCESS: $signed" -ForegroundColor Green
     }
     catch {
+        $failed++
         Write-Host "FAILED: $_" -ForegroundColor Red
-        Remove-Item $signed -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $signed -ErrorAction SilentlyContinue
     }
     finally {
-        Remove-Item $aligned -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $aligned -ErrorAction SilentlyContinue
     }
 }
 
 Write-Host "`nProcessing completed." -ForegroundColor Cyan
+if ($failed -gt 0) {
+    exit 1
+}
+exit 0
