@@ -25,7 +25,3 @@ Windows scripts for decoding APKs with Apktool, editing resources such as launch
 6. Run `run.bat` and check the rebuilt app's icon on an Android device or emulator.
 
 Roman Nurik's [Android Asset Studio GitHub repository](https://github.com/romannurik/AndroidAssetStudio) contains IconKitchen's predecessor and directs users to IconKitchen.
-
-## Prepare the GitHub upload
-
-Commit this README and the `.bat` and `.ps1` scripts. Keep `custom.keystore` and signing passwords private. Leave APKs in `original/`, `input/`, and `output/` and decoded app files in `Game asset code/` out of the upload unless you intend to distribute those files and have permission to do so.
